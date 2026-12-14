@@ -1,80 +1,120 @@
-⚙️ Doações - Backend API
+# PROJETO OPEN SOURCE TECINFO 2026
+# Referencia Técnica - PSI
 
-> Breve descrição sobre o objetivo da API, regras de negócio principais e qual aplicação ela atende.
+API REST didática, modular e profissional desenvolvida com **Node.js**, **Express**, **TypeScript**, **JWT**, **CORS** e **Swagger UI**.  
+Toda a modelagem de entidades, DTOs e endpoints foi desenvolvida estritamente com **nomenclaturas em Português (PT-BR)** para corresponder perfeitamente às telas do sistema comercial (React + Vite).
 
----
 
-## 🛠️ Tecnologias Utilizadas
+## Como Executar o Projeto
 
-* **Linguagem / Runtime:** Node.js / TypeScript (ou Python, Java, Go, C#, etc.)
-* **Framework:** Express / NestJS / FastAPI / Spring Boot
-* **Banco de Dados:** PostgreSQL / MongoDB / Redis
-* **ORM / Query Builder:** Prisma / TypeORM / SQLAlchemy / Hibernate
-* **Autenticação:** JWT (JSON Web Token) / OAuth2
-* **Documentação da API:** Swagger / OpenAPI
-* **Testes:** Jest / Pytest / JUnit
-* **Containerização:** Docker & Docker Compose
-
----
-
-## 📋 Pré-requisitos
-
-Antes de começar, certifique-se de ter instalado em sua máquina:
-* [Git](https://git-scm.com/)
-* [Node.js](https://nodejs.org/) (v20+) *(ou runtime equivalente)*
-* [Docker](https://www.docker.com/) e Docker Compose
-
----
-
-## 🚀 Como Executar Localmente
-
-### 1. Clonar o repositório
+### 1. Instalar as dependências
 ```bash
-git clone [https://github.com/seu-usuario/nome-do-repositorio-backend.git](https://github.com/seu-usuario/nome-do-repositorio-backend.git)
-cd nome-do-repositorio-backend
-2. Instalar as dependênciasBashnpm install
-3. Configurar as variáveis de ambienteCopie o arquivo de exemplo e preencha com as suas credenciais:Bashcp .env.example .env
-Exemplo de conteúdo do .env:Snippet de códigoPORT=3000
-NODE_ENV=development
+npm install
+```
 
-DATABASE_URL="postgresql://postgres:senha_segura@localhost:5432/nome_do_banco?schema=public"
-REDIS_URL="redis://localhost:6379"
-
-JWT_SECRET="sua_chave_secreta_super_segura"
-JWT_EXPIRES_IN="1d"
-4. Subir os serviços (Banco de Dados, Cache, etc.)Bashdocker-compose up -d
-5. Executar as MigrationsBashnpm run migrate:dev
-6. Iniciar a aplicaçãoBash# Modo desenvolvimento (com hot-reload)
+### 2. Iniciar em modo de Desenvolvimento (Hot-reload)
+```bash
 npm run dev
+```
 
-# Modo produção
+### 3. Compilar e rodar em Produção
+```bash
 npm run build
 npm start
-A API estará disponível em: http://localhost:3000📚 Documentação da API (Endpoints)Com a aplicação rodando, acesse a documentação interativa via Swagger em:Swagger UI: http://localhost:3000/api/docsResumo das Principais RotasMétodoRotaDescriçãoAutenticaçãoPOST/api/auth/loginAutentica o usuário e retorna o token JWT.NãoPOST/api/usuariosCria um novo usuário no sistema.NãoGET/api/usuarios/meRetorna os dados do usuário autenticado.Sim (Bearer)GET/api/pedidosLista todos os pedidos do usuário.Sim (Bearer)POST/api/pedidosCria um novo pedido.Sim (Bearer)PATCH/api/pedidos/:id/statusAtualiza o status de um pedido.Sim (Admin)🧪 Executar Testes e LinterBash# Testes unitários
-npm run test
+```
 
-# Testes de integração / E2E
-npm run test:e2e
+---
+## 🗄️ Criação do Banco de Dados e Injeção de Dados (Prisma ORM)
 
-# Relatório de cobertura de testes
-npm run test:cov
+### 1. Comandos para Subir o Banco e Injetar os Dados:
 
-# Verificação de lint e formatação
-npm run lint
-📂 Estrutura de PastasPlaintextsrc/
-├── config/          # Configurações (banco de dados, variáveis de ambiente, logger)
-├── controllers/     # Controladores das requisições HTTP
-├── middlewares/     # Autenticação, tratamento de erros, validação
-├── models/          # Entidades e schemas do banco de dados
-├── repositories/    # Camada de acesso e persistência de dados
-├── routes/          # Definição das rotas da API
-├── services/        # Regras de negócio da aplicação
-├── utils/           # Funções auxiliares e helpers
-└── server.ts        # Ponto de entrada da aplicação
-tests/
-├── unit/            # Testes unitários
-└── integration/     # Testes de integração
-.env.example
-docker-compose.yml
-package.json
-README.md
+```bash
+# 1. Subir o container PostgreSQL em segundo plano (via Docker Compose)
+docker compose up -d
+
+# 2. Gerar o Prisma Client tipado e sincronizar o esquema
+npm run prisma:generate
+npx prisma db push
+
+# 3. Executar a Injeção de Dados (Seed) no Banco de Dados
+npm run prisma:seed
+
+# 4. (Opcional) Abrir a interface visual do Prisma Studio
+npm run prisma:studio
+```
+
+## Documentação Swagger Interativa
+
+Com o servidor rodando, acesse no navegador:
+**[http://localhost:3000/api-docs](http://localhost:3000/api-docs)**
+
+No Swagger UI você pode testar todos os endpoints, autenticar via botão **Authorize** usando o Bearer Token, e visualizar o contrato completo dos DTOs e respostas.
+
+
+### 2. Onde fica a Modelagem do Banco?
+- Arquivo: [`prisma/schema.prisma`](file:///c:/Users/wnn-dev/winnicius-projects/wnn-softwares/wnn-root/tecinfo-tasks/back-end-mr-construcao/prisma/schema.prisma)
+- Contém todas as tabelas (`usuarios`, `clientes`, `produtos`, `orcamentos`, `itens_orcamento`), enums e relacionamentos em PT-BR.
+
+### 3. Onde fica o Script de Injeção de Dados (Seed)?
+- Arquivo: [`prisma/seed.ts`](file:///c:/Users/wnn-dev/winnicius-projects/wnn-softwares/wnn-root/tecinfo-tasks/back-end-mr-construcao/prisma/seed.ts)
+- Utiliza o Prisma Client para injetar via `upsert`:
+  - Usuários (Admin e Vendedor com senhas criptografadas em bcrypt);
+  - Clientes (João da Silva com endereço completo no Bessa);
+  - Produtos (Cimento CP II, Rejunte Quartzolit, Areia Grossa, Tijolo, Tubo PVC com códigos, margens de lucro e preços);
+  - Orçamento nº **00124** de **R$ 466,00**.
+
+---
+
+## Credenciais Padrão (Injetadas via Seed)
+
+Após rodar o seed do Prisma (`npm run prisma:seed`), o banco de dados estará pronto com as contas e dados idênticos aos mockups:
+
+| Papel | E-mail | Senha | Acesso |
+| :--- | :--- | :--- | :--- |
+| **Administrador** | `admin@mrconstrucao.com.br` | `tecinfo2026` | Acesso total (CRUD de Usuários, Produtos, Clientes e Orçamentos) |
+| **Vendedor** | `vendedor@mrconstrucao.com.br` | `tecinfo2026` | Criação de orçamentos, consulta de produtos e clientes |
+
+### Dados Injetados no Banco:
+- **Produtos**:
+  - `00085` - Cimento CP II 50kg (R$ 35,00)
+  - `00194` - Rejunte Quartzolit Branco 1kg (R$ 10,00)
+  - `02939` - Areia Grossa Lavada m³ (R$ 22,00)
+  - `01050` - Tijolo Cerâmico 8 Furos (R$ 1,50)
+  - `00420` - Tubo PVC 100mm Esgoto 6m (R$ 48,00)
+- **Cliente**:
+  - João da Silva - Tel: (83) 98182-9881, Av. Principal dos Estados, 1420, Galpão A, Bessa, João Pessoa - PB.
+- **Orçamento de Exemplo (`orc-001`)**:
+  - Orçamento nº **00124** para o cliente João da Silva, totalizando **R$ 466,00** (10 Cimentos + 5 Rejuntes + 3 Areias Grossas).
+
+---
+
+## Arquitetura em Camadas Simplificada
+
+```
+src/
+├── @types/          # Tipagens globais do TypeScript (extensão do Request Express)
+├── config/          # Configuração Swagger OpenAPI 3.0 e Singleton do PrismaClient
+├── controllers/     # Controladores HTTP (validação de entrada e status codes)
+├── dtos/            # Data Transfer Objects (estruturas de requisição e resposta)
+├── middlewares/     # Middlewares de Autenticação JWT e Tratamento Central de Erros
+├── models/          # Entidades e Interfaces de Domínio em PT-BR
+├── repositories/    # Repositórios diretos (ClienteRepository, ProdutoRepository, etc.) + Container
+├── routes/          # Definição e roteamento modular dos endpoints
+├── services/        # Regras de negócio, cálculos tributários, descontos e validações
+├── utils/           # Classe utilitária AppError
+├── app.ts           # Configuração do Express, CORS e Swagger
+└── server.ts        # Bootstrap e inicialização do servidor HTTP
+```
+---
+
+## Correspondência com as Telas de Design
+
+| Tela de Referência | Endpoint Principal | Modelo / DTO |
+| :--- | :--- | :--- |
+| **1. Imprimir Orçamento** | `GET /api/orcamentos/:id/imprimir` | `RespostaImpressaoOrcamentoDTO` (Cabeçalho, Vendedor, Orçamento nº, Data/Hora, Tabela com Código/Nome/Qtd/Unit/Subtotal, Total R$ 466,00, Forma de Pagamento e Observações) |
+| **2. Criar / Cadastrar Orçamento** | `POST /api/orcamentos` | `CriarOrcamentoDTO` (`vendedorId`, `clienteId`, `formaPagamento`, `itens`, `observacoes`) |
+| **3. Cadastro de Produto** | `POST /api/produtos` / `GET /api/produtos` | `Produto` (`codigoBarras`, `nomeProduto`, `marca`, `familia`, `fornecedor`, `custo`, `promocional`, `precoVenda`, `descontoAvista`, `precoPrazo`, `taxaLucro`, `estoqueMinimo`, `unidade`, `validade`, `garantia`) |
+| **4. Cadastro de Cliente** | `POST /api/clientes` / `GET /api/clientes` | `Cliente` (`nomeCliente`, `telefone`, `rua`, `numero`, `complemento`, `bairro`, `cidade`, `cep`, `pontoReferencia`) |
+---
+
+## Projeto para Referencia Técnica - PSI
