@@ -1,4 +1,4 @@
-import { FormaPagamento, StatusOrcamento } from '../models/orcamento.model';
+import { FormaPagamento, StatusOrcamento } from '../models/DoacaoFinanceira';
 
 export interface CriarItemOrcamentoDTO {
   produtoId: string;

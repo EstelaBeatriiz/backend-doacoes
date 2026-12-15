@@ -1,4 +1,4 @@
-import { ClienteRepository } from '../repositories/cliente.repository';
+import { ClienteRepository } from '../repositories/doador.repository';
 import { CriarClienteDTO, AtualizarClienteDTO } from '../dtos/cliente.dto';
 import { Cliente } from '../models/cliente.model';
 import { AppError } from '../utils/AppError';

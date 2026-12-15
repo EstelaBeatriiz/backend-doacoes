@@ -1,9 +1,9 @@
-import { OrcamentoRepository, FiltrosOrcamento } from '../repositories/orcamento.repository';
-import { ClienteRepository } from '../repositories/cliente.repository';
-import { ProdutoRepository } from '../repositories/produto.repository';
-import { UsuarioRepository } from '../repositories/usuario.repository';
+import { OrcamentoRepository, FiltrosOrcamento } from '../repositories/doacao-finaceira.repository';
+import { ClienteRepository } from '../repositories/doador.repository';
+import { ProdutoRepository } from '../repositories/doacao-item.repository';
+import { UsuarioRepository } from '../repositories/mural-doador.repository';
 import { CriarOrcamentoDTO, RespostaImpressaoOrcamentoDTO } from '../dtos/orcamento.dto';
-import { ItemOrcamento, Orcamento, StatusOrcamento } from '../models/orcamento.model';
+import { ItemOrcamento, Orcamento, StatusOrcamento } from '../models/DoacaoFinanceira';
 import { AppError } from '../utils/AppError';
 
 export class OrcamentoService {

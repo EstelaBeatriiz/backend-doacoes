@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { AppError } from '../utils/AppError';
-import { CargoUsuario } from '../models/usuario.model';
+import { CargoUsuario } from '../models/MuralDoador';
 
 interface TokenPayload {
   id: string;

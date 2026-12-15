@@ -1,6 +1,6 @@
-import { ProdutoRepository, FiltrosProduto } from '../repositories/produto.repository';
+import { ProdutoRepository, FiltrosProduto } from '../repositories/doacao-item.repository';
 import { CriarProdutoDTO, AtualizarProdutoDTO, AtualizarEstoqueDTO } from '../dtos/produto.dto';
-import { Produto } from '../models/produto.model';
+import { Produto } from '../models/DoacaoItem';
 import { AppError } from '../utils/AppError';
 
 export class ProdutoService {

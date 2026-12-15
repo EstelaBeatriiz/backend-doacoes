@@ -1,9 +1,9 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { UsuarioRepository } from '../repositories/usuario.repository';
+import { UsuarioRepository } from '../repositories/mural-doador.repository';
 import { CriarUsuarioDTO, LoginDTO, RespostaLoginDTO } from '../dtos/auth.dto';
 import { AppError } from '../utils/AppError';
-import { Usuario } from '../models/usuario.model';
+import { Usuario } from '../models/MuralDoador';
 
 export class AuthService {
   constructor(private usuarioRepository: UsuarioRepository) {}

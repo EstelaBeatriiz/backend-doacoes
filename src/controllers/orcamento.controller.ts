@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { OrcamentoService } from '../services/orcamento.service';
-import { StatusOrcamento } from '../models/orcamento.model';
+import { StatusOrcamento } from '../models/DoacaoFinanceira';
 
 export class OrcamentoController {
   constructor(private orcamentoService: OrcamentoService) {}

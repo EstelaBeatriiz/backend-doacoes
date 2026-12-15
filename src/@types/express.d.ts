@@ -1,4 +1,4 @@
-import { CargoUsuario } from '../models/usuario.model';
+import { CargoUsuario } from '../models/MuralDoador';
 
 declare global {
   namespace Express {
