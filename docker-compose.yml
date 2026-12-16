@@ -1,45 +1,45 @@
 services:
-  api-mr-construcao:
+  api-psi-doacoes:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: api-mr-construcao-web
+    container_name: api-psi-doacoes-web
     restart: always
     ports:
       - "127.0.0.1:3004:3000"
     environment:
       PORT: 3000
       NODE_ENV: production
-      JWT_SECRET: mr_construcao_secret_key_super_segura_tecinfo_2026
+      JWT_SECRET: psi_casa_sao_domingos_savio_secret_2026
       CORS_ORIGIN: "*"
-      DATABASE_URL: "postgresql://mr_user:mr_pass_2026_prod@api-mr-construcao-db:5432/mr_construcao_prod?schema=public"
+      DATABASE_URL: "postgresql://psi_user:psi_pass_2026@api-psi-doacoes-db:5432/psi_doacoes?schema=public"
     depends_on:
-      api-mr-construcao-db:
+      api-psi-doacoes-db:
         condition: service_healthy
     networks:
-      - mr-network
+      - psi-network
 
-  api-mr-construcao-db:
-    image: postgres:16-alpine
-    container_name: api-mr-construcao-db
+  api-psi-doacoes-db:
+    image: postgres:18-alpine
+    container_name: api-psi-doacoes-db
     restart: always
     environment:
-      POSTGRES_USER: mr_user
-      POSTGRES_PASSWORD: mr_pass_2026_prod
-      POSTGRES_DB: mr_construcao_prod
+      POSTGRES_USER: psi_user
+      POSTGRES_PASSWORD: psi_pass_2026
+      POSTGRES_DB: psi_doacoes
     volumes:
-      - mr_construcao_pgdata:/var/lib/postgresql/data
+      - psi_doacoes_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mr_user -d mr_construcao_prod"]
+      test: ["CMD-SHELL", "pg_isready -U psi_user -d psi_doacoes"]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
-      - mr-network
+      - psi-network
 
 volumes:
-  mr_construcao_pgdata:
+  psi_doacoes_pgdata:
 
 networks:
-  mr-network:
+  psi-network:
     driver: bridge
