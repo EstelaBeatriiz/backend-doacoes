@@ -1,7 +1,7 @@
 {
-  "name": "back-end-mr-construcao",
+  "name": "back-end",
   "version": "1.0.0",
-  "description": "API REST modular e didática para o sistema comercial MR - Material de Construção",
+  "description": "API REST",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
