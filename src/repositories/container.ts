@@ -1,14 +1,14 @@
 import { DoadorRepository } from './doador.repository';
-import { DoacaoFinanceiraRepository } from './doacao-financeira.repository';
+import { DoacaoFinanceiraRepository } from './doacao-finaceira.repository';
 import { DoacaoItemRepository } from './doacao-item.repository';
 import { MuralDoadorRepository } from './mural-doador.repository';
 
 import { DoadorService } from '../services/doador.service';
 import { DoacaoFinanceiraService } from '../services/doacao-financeira.service';
 import { DoacaoItemService } from '../services/doacao-item.service';
-import { MuralDoadorService } from '../services/mural-doador.service';
+import { MuralDoadorService } from '../services/mural-doador.services';
 
-import { DoadorController } from '../controllers/';
+import { DoadorController } from '../controllers/doador.controller';
 import { DoacaoFinanceiraController } from '../controllers/doacao-financeira.controller';
 import { DoacaoItemController } from '../controllers/doacao-item.controller';
 import { MuralDoadorController } from '../controllers/mural-doador.controller';
@@ -29,6 +29,7 @@ export const doacaoItemService = new DoacaoItemService(
   doacaoItemRepository,
   doadorRepository
 );
+
 export const muralDoadorService = new MuralDoadorService(
   muralDoadorRepository,
   doadorRepository,

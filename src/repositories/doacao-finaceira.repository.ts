@@ -1,5 +1,5 @@
 import { prisma } from '../config/database';
-import { DoacaoFinanceira } from '../models/doacaoFinanceira';
+import { DoacaoFinanceira } from '../models/DoacaoFinanceira';
 import { DoacaoFinanceira as DoacaoFinanceiraPrisma } from '@prisma/client';
 
 export class DoacaoFinanceiraRepository {

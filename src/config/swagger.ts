@@ -3,20 +3,16 @@ import { OpenAPIV3 } from 'openapi-types';
 export const swaggerDocument: OpenAPIV3.Document = {
   openapi: '3.0.0',
   info: {
-    title: 'Doações • API REST Comercial',
+    title: 'PSI Doações • API REST',
     version: '1.0.0',
     description:
-      'API REST modular e didática desenvolvida para servir como backend do sistema comercial de materiais de construção (Doações). Modelada estritamente com nomenclaturas em Português (PT-BR) conforme o design de referência do front-end.',
+      'API REST modular desenvolvida para o gerenciamento de doadores, doações financeiras, doações de itens e mural de doadores (PSI Doações).',
     contact: {
-      name: 'Suporte TecInfo / MR Construção',
-      email: 'admin@mrconstrucao.com.br',
+      name: 'Suporte TecInfo • PSI Doações',
+      email: 'contato@psidoacoes.com.br',
     },
   },
   servers: [
-    {
-      url: 'https://winnicius.com/tecinfo/labs/api-mr-construcao/server',
-      description: 'Servidor de Produção (VPS Hostinger)',
-    },
     {
       url: 'http://localhost:3000',
       description: 'Servidor Local de Desenvolvimento',
@@ -29,194 +25,160 @@ export const swaggerDocument: OpenAPIV3.Document = {
         scheme: 'bearer',
         bearerFormat: 'JWT',
         description:
-          'Insira o token JWT gerado no endpoint de login no formato: Bearer <TOKEN>',
+          'Insira o token JWT no formato: Bearer <TOKEN> (caso a rota exija autenticação)',
       },
     },
     schemas: {
-      LoginDTO: {
+      Doador: {
         type: 'object',
-        required: ['email', 'senha'],
         properties: {
-          email: {
-            type: 'string',
-            example: 'admin@mrconstrucao.com.br',
-          },
-          senha: {
-            type: 'string',
-            example: 'tecinfo2026',
-          },
+          id: { type: 'integer', example: 1 },
+          coreUsuarioId: { type: 'string', nullable: true, example: 'core-user-001' },
+          nome: { type: 'string', example: 'João da Silva' },
+          email: { type: 'string', nullable: true, example: 'joao.silva@email.com' },
+          telefone: { type: 'string', nullable: true, example: '(83) 98182-9881' },
+          criadoEm: { type: 'string', format: 'date-time' },
+          atualizadoEm: { type: 'string', format: 'date-time' },
         },
       },
-      RespostaLoginDTO: {
+      CriarDoadorDTO: {
         type: 'object',
+        required: ['nome'],
         properties: {
-          token: { type: 'string' },
-          usuario: {
-            type: 'object',
-            properties: {
-              id: { type: 'string' },
-              nome: { type: 'string' },
-              email: { type: 'string' },
-              cargo: { type: 'string', enum: ['ADMIN', 'VENDEDOR'] },
-            },
-          },
-        },
-      },
-      Cliente: {
-        type: 'object',
-        properties: {
-          id: { type: 'string', example: 'cli-001' },
-          nomeCliente: { type: 'string', example: 'João da Silva' },
+          coreUsuarioId: { type: 'string', example: 'core-user-001' },
+          nome: { type: 'string', example: 'João da Silva' },
+          email: { type: 'string', example: 'joao.silva@email.com' },
           telefone: { type: 'string', example: '(83) 98182-9881' },
-          rua: { type: 'string', example: 'Av. Principal dos Estados' },
-          numero: { type: 'string', example: '1420' },
-          complemento: { type: 'string', example: 'Galpão A' },
-          bairro: { type: 'string', example: 'Bessa' },
-          cidade: { type: 'string', example: 'João Pessoa' },
-          cep: { type: 'string', example: '58035-000' },
-          pontoReferencia: { type: 'string', example: 'Próximo ao Posto Shell' },
+        },
+      },
+      AtualizarDoadorDTO: {
+        type: 'object',
+        properties: {
+          coreUsuarioId: { type: 'string', example: 'core-user-001' },
+          nome: { type: 'string', example: 'João da Silva Santos' },
+          email: { type: 'string', example: 'joao.santos@email.com' },
+          telefone: { type: 'string', example: '(83) 98182-9881' },
+        },
+      },
+      DoacaoFinanceira: {
+        type: 'object',
+        properties: {
+          id: { type: 'integer', example: 1 },
+          doadorId: { type: 'integer', example: 1 },
+          valor: { type: 'number', format: 'decimal', example: 150.0 },
+          formaPagamento: { type: 'string', example: 'PIX' },
+          status: { type: 'string', example: 'PAGO' },
+          descricao: { type: 'string', nullable: true, example: 'Apoio mensal para cestas básicas' },
+          codigoPix: {
+            type: 'string',
+            nullable: true,
+            example: '00020126580014BR.GOV.BCB.PIX0136exemplo-chave-pix',
+          },
+          qrCode: { type: 'string', nullable: true, example: 'data:image/png;base64,...' },
+          pixExpiraEm: { type: 'string', format: 'date-time', nullable: true },
+          dataPagamento: { type: 'string', format: 'date-time', nullable: true },
+          criadoEm: { type: 'string', format: 'date-time' },
+          atualizadoEm: { type: 'string', format: 'date-time' },
+        },
+      },
+      CriarDoacaoFinanceiraDTO: {
+        type: 'object',
+        required: ['doadorId', 'valor', 'formaPagamento', 'status'],
+        properties: {
+          doadorId: { type: 'integer', example: 1 },
+          valor: { type: 'number', example: 150.0 },
+          formaPagamento: { type: 'string', example: 'PIX' },
+          status: { type: 'string', example: 'PENDENTE' },
+          descricao: { type: 'string', example: 'Doação para campanha solidária' },
+          codigoPix: { type: 'string', example: '00020126580014BR.GOV.BCB.PIX...' },
+          qrCode: { type: 'string', example: 'data:image/png;base64,...' },
+          pixExpiraEm: { type: 'string', format: 'date-time' },
+          dataPagamento: { type: 'string', format: 'date-time' },
+        },
+      },
+      AtualizarDoacaoFinanceiraDTO: {
+        type: 'object',
+        properties: {
+          valor: { type: 'number', example: 150.0 },
+          formaPagamento: { type: 'string', example: 'PIX' },
+          status: { type: 'string', example: 'PAGO' },
+          descricao: { type: 'string', example: 'Pagamento confirmado' },
+          dataPagamento: { type: 'string', format: 'date-time' },
+        },
+      },
+      DoacaoItem: {
+        type: 'object',
+        properties: {
+          id: { type: 'integer', example: 1 },
+          doadorId: { type: 'integer', example: 1 },
+          descricao: { type: 'string', example: 'Cestas básicas completas' },
+          quantidade: { type: 'integer', example: 5 },
+          precisaTransporte: { type: 'boolean', example: true },
+          endereco: {
+            type: 'string',
+            nullable: true,
+            example: 'Rua das Trincheiras, 350 - Centro, João Pessoa/PB',
+          },
+          status: { type: 'string', example: 'PENDENTE' },
+          dataRecebimento: { type: 'string', format: 'date-time', nullable: true },
+          criadoEm: { type: 'string', format: 'date-time' },
+          atualizadoEm: { type: 'string', format: 'date-time' },
+        },
+      },
+      CriarDoacaoItemDTO: {
+        type: 'object',
+        required: ['doadorId', 'descricao', 'quantidade', 'status'],
+        properties: {
+          doadorId: { type: 'integer', example: 1 },
+          descricao: { type: 'string', example: 'Cestas básicas completas' },
+          quantidade: { type: 'integer', example: 5 },
+          precisaTransporte: { type: 'boolean', default: false, example: true },
+          endereco: { type: 'string', example: 'Rua das Trincheiras, 350 - Centro, João Pessoa/PB' },
+          status: { type: 'string', example: 'PENDENTE' },
+          dataRecebimento: { type: 'string', format: 'date-time' },
+        },
+      },
+      AtualizarDoacaoItemDTO: {
+        type: 'object',
+        properties: {
+          descricao: { type: 'string', example: 'Cestas básicas completas' },
+          quantidade: { type: 'integer', example: 5 },
+          precisaTransporte: { type: 'boolean', example: false },
+          endereco: { type: 'string', example: 'Entregue na sede' },
+          status: { type: 'string', example: 'RECEBIDO' },
+          dataRecebimento: { type: 'string', format: 'date-time' },
+        },
+      },
+      MuralDoador: {
+        type: 'object',
+        properties: {
+          id: { type: 'integer', example: 1 },
+          doadorId: { type: 'integer', example: 1 },
+          doacaoFinanceiraId: { type: 'integer', nullable: true, example: 1 },
+          doacaoItemId: { type: 'integer', nullable: true, example: null },
+          dataDoacao: { type: 'string', format: 'date-time' },
+          visivel: { type: 'boolean', example: true },
           criadoEm: { type: 'string', format: 'date-time' },
         },
       },
-      CriarClienteDTO: {
+      CriarMuralDoadorDTO: {
         type: 'object',
-        required: ['nomeCliente', 'telefone', 'rua', 'numero', 'bairro', 'cidade', 'cep'],
+        required: ['doadorId'],
         properties: {
-          nomeCliente: { type: 'string', example: 'João da Silva' },
-          telefone: { type: 'string', example: '(83) 98182-9881' },
-          rua: { type: 'string', example: 'Av. Principal dos Estados' },
-          numero: { type: 'string', example: '1420' },
-          complemento: { type: 'string', example: 'Galpão A' },
-          bairro: { type: 'string', example: 'Bessa' },
-          cidade: { type: 'string', example: 'João Pessoa' },
-          cep: { type: 'string', example: '58035-000' },
-          pontoReferencia: { type: 'string', example: 'Próximo ao Posto Shell' },
+          doadorId: { type: 'integer', example: 1 },
+          doacaoFinanceiraId: { type: 'integer', nullable: true, example: 1 },
+          doacaoItemId: { type: 'integer', nullable: true, example: null },
+          dataDoacao: { type: 'string', format: 'date-time' },
+          visivel: { type: 'boolean', default: true, example: true },
         },
       },
-      Produto: {
+      AtualizarMuralDoadorDTO: {
         type: 'object',
         properties: {
-          id: { type: 'string', example: 'prod-001' },
-          codigoBarras: { type: 'string', example: '7891234560011' },
-          codigo: { type: 'string', example: '00085' },
-          nomeProduto: { type: 'string', example: 'Cimento CP II 50kg' },
-          marca: { type: 'string', example: 'Votoran' },
-          familia: { type: 'string', example: 'Alvenaria' },
-          fornecedor: { type: 'string', example: 'Votorantim Cimentos' },
-          custo: { type: 'number', example: 24.5 },
-          promocional: { type: 'boolean', example: false },
-          precoVenda: { type: 'number', example: 35.0 },
-          descontoAvista: { type: 'number', example: 33.0 },
-          precoPrazo: { type: 'number', example: 38.0 },
-          taxaLucro: { type: 'number', example: 42.8 },
-          estoqueMinimo: { type: 'number', example: 50 },
-          estoqueAtual: { type: 'number', example: 340 },
-          unidade: { type: 'string', example: 'Saco' },
-          garantia: { type: 'string', example: 'Conforme fabricante' },
-          criadoEm: { type: 'string', format: 'date-time' },
-        },
-      },
-      CriarProdutoDTO: {
-        type: 'object',
-        required: ['codigoBarras', 'nomeProduto', 'custo', 'precoVenda', 'precoPrazo', 'taxaLucro', 'unidade'],
-        properties: {
-          codigoBarras: { type: 'string', example: '7891234560099' },
-          codigo: { type: 'string', example: '00550' },
-          nomeProduto: { type: 'string', example: 'Argamassa AC-II 20kg' },
-          marca: { type: 'string', example: 'Votoran' },
-          familia: { type: 'string', example: 'Alvenaria' },
-          fornecedor: { type: 'string', example: 'Distribuidora Central' },
-          custo: { type: 'number', example: 12.0 },
-          promocional: { type: 'boolean', example: false },
-          precoVenda: { type: 'number', example: 18.5 },
-          descontoAvista: { type: 'number', example: 17.0 },
-          precoPrazo: { type: 'number', example: 20.0 },
-          taxaLucro: { type: 'number', example: 54.1 },
-          estoqueMinimo: { type: 'number', example: 20 },
-          estoqueAtual: { type: 'number', example: 150 },
-          unidade: { type: 'string', example: 'Saco' },
-        },
-      },
-      CriarOrcamentoDTO: {
-        type: 'object',
-        required: ['vendedorId', 'clienteId', 'formaPagamento', 'itens'],
-        properties: {
-          vendedorId: { type: 'string', example: 'user-vend-01' },
-          clienteId: { type: 'string', example: 'cli-001' },
-          formaPagamento: {
-            type: 'string',
-            enum: ['A_VISTA', 'PARCELADO', 'COM_DESCONTO'],
-            example: 'A_VISTA',
-          },
-          numeroParcelas: { type: 'number', example: 3 },
-          percentualDesconto: { type: 'number', example: 5 },
-          observacoes: { type: 'string', example: 'Entregar no período da manhã.' },
-          itens: {
-            type: 'array',
-            items: {
-              type: 'object',
-              required: ['produtoId', 'quantidade'],
-              properties: {
-                produtoId: { type: 'string', example: 'prod-001' },
-                quantidade: { type: 'number', example: 10 },
-                valorUnitario: { type: 'number', example: 35.0 },
-              },
-            },
-          },
-        },
-      },
-      RespostaImpressaoOrcamentoDTO: {
-        type: 'object',
-        properties: {
-          cabecalho: {
-            type: 'object',
-            properties: {
-              empresa: { type: 'string', example: 'Doações' },
-              slogan: { type: 'string', example: 'Um jeito fácil de construir barato' },
-              titulo: { type: 'string', example: 'ORÇAMENTO' },
-            },
-          },
-          dadosGerais: {
-            type: 'object',
-            properties: {
-              numeroOrcamento: { type: 'string', example: '00124' },
-              dataHora: { type: 'string', example: '18/11/2026 10:45' },
-              vendedor: { type: 'string', example: 'Carlos Eduardo (Vendedor)' },
-              status: { type: 'string', example: 'PENDENTE' },
-            },
-          },
-          cliente: {
-            type: 'object',
-            properties: {
-              nome: { type: 'string', example: 'João da Silva' },
-              telefone: { type: 'string', example: '(83) 98182-9881' },
-              rua: { type: 'string', example: 'Av. Principal dos Estados' },
-              numero: { type: 'string', example: '1420' },
-              bairro: { type: 'string', example: 'Bessa' },
-              cidade: { type: 'string', example: 'João Pessoa' },
-            },
-          },
-          itens: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                codigo: { type: 'string', example: '00085' },
-                nomeProduto: { type: 'string', example: 'Cimento CP II 50kg' },
-                quantidade: { type: 'number', example: 10 },
-                valorUnitario: { type: 'number', example: 35.0 },
-                subtotal: { type: 'number', example: 350.0 },
-              },
-            },
-          },
-          totais: {
-            type: 'object',
-            properties: {
-              valorTotal: { type: 'number', example: 466.0 },
-              valorTotalFormatado: { type: 'string', example: 'R$ 466,00' },
-              formaPagamentoDescricao: { type: 'string', example: 'À vista - Preço normal' },
-            },
-          },
+          doacaoFinanceiraId: { type: 'integer', nullable: true },
+          doacaoItemId: { type: 'integer', nullable: true },
+          dataDoacao: { type: 'string', format: 'date-time' },
+          visivel: { type: 'boolean', example: false },
         },
       },
     },
@@ -231,295 +193,362 @@ export const swaggerDocument: OpenAPIV3.Document = {
         },
       },
     },
-    '/api/auth/login': {
-      post: {
-        tags: ['Autenticação'],
-        summary: 'Autenticação de Usuário/Vendedor',
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: { $ref: '#/components/schemas/LoginDTO' },
-            },
-          },
-        },
-        responses: {
-          '200': {
-            description: 'Autenticado com sucesso',
-            content: {
-              'application/json': {
-                schema: { $ref: '#/components/schemas/RespostaLoginDTO' },
-              },
-            },
-          },
-          '401': { description: 'Credenciais inválidas' },
-        },
-      },
-    },
-    '/api/usuarios/vendedores': {
+    // ==================== DOADORES ====================
+    '/api/doadores': {
       get: {
-        tags: ['Usuários'],
-        summary: 'Lista vendedores ativos para o dropdown da tela de orçamento',
-        security: [{ BearerAuth: [] }],
-        responses: {
-          '200': { description: 'Lista de vendedores retornada com sucesso' },
-        },
-      },
-    },
-    '/api/clientes': {
-      get: {
-        tags: ['Clientes'],
-        summary: 'Listar clientes com busca por nome/telefone',
-        security: [{ BearerAuth: [] }],
+        tags: ['Doadores'],
+        summary: 'Listar doadores cadastrados',
         parameters: [
           {
             name: 'busca',
             in: 'query',
             schema: { type: 'string' },
-            description: 'Termo para busca textual (nome, telefone, cidade, bairro)',
+            description: 'Termo para busca por nome, e-mail ou telefone',
           },
         ],
-        responses: {
-          '200': { description: 'Lista de clientes' },
-        },
-      },
-      post: {
-        tags: ['Clientes'],
-        summary: 'Cadastrar novo cliente (com endereço completo)',
-        security: [{ BearerAuth: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: { $ref: '#/components/schemas/CriarClienteDTO' },
-            },
-          },
-        },
-        responses: {
-          '201': { description: 'Cliente cadastrado com sucesso' },
-        },
-      },
-    },
-    '/api/clientes/{id}': {
-      get: {
-        tags: ['Clientes'],
-        summary: 'Obter dados completos de um cliente por ID',
-        security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
-        responses: {
-          '200': { description: 'Dados do cliente' },
-          '404': { description: 'Cliente não encontrado' },
-        },
-      },
-      put: {
-        tags: ['Clientes'],
-        summary: 'Atualizar dados de um cliente',
-        security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: { $ref: '#/components/schemas/CriarClienteDTO' },
-            },
-          },
-        },
-        responses: {
-          '200': { description: 'Cliente atualizado' },
-        },
-      },
-      delete: {
-        tags: ['Clientes'],
-        summary: 'Excluir um cliente',
-        security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
-        responses: {
-          '204': { description: 'Cliente excluído com sucesso' },
-        },
-      },
-    },
-    '/api/produtos': {
-      get: {
-        tags: ['Produtos'],
-        summary: 'Listar produtos com filtros (busca, família, promocional)',
-        security: [{ BearerAuth: [] }],
-        parameters: [
-          { name: 'busca', in: 'query', schema: { type: 'string' } },
-          { name: 'familia', in: 'query', schema: { type: 'string' } },
-          { name: 'promocional', in: 'query', schema: { type: 'boolean' } },
-        ],
-        responses: {
-          '200': { description: 'Lista de produtos retornada' },
-        },
-      },
-      post: {
-        tags: ['Produtos'],
-        summary: 'Cadastrar novo produto',
-        security: [{ BearerAuth: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: { $ref: '#/components/schemas/CriarProdutoDTO' },
-            },
-          },
-        },
-        responses: {
-          '201': { description: 'Produto cadastrado com sucesso' },
-        },
-      },
-    },
-    '/api/produtos/codigo/{codigo}': {
-      get: {
-        tags: ['Produtos'],
-        summary: 'Buscar produto pelo código de orçamento (ex: 00085)',
-        security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'codigo', in: 'path', required: true, schema: { type: 'string' } }],
-        responses: {
-          '200': { description: 'Produto localizado' },
-          '404': { description: 'Produto não encontrado' },
-        },
-      },
-    },
-    '/api/produtos/auxiliares/familias': {
-      get: {
-        tags: ['Produtos'],
-        summary: 'Retorna a lista de Famílias para o dropdown da tela',
-        security: [{ BearerAuth: [] }],
-        responses: {
-          '200': { description: 'Lista de famílias (Elétrico, Hidráulico...)' },
-        },
-      },
-    },
-    '/api/produtos/auxiliares/unidades': {
-      get: {
-        tags: ['Produtos'],
-        summary: 'Retorna a lista de Unidades para o dropdown da tela',
-        security: [{ BearerAuth: [] }],
-        responses: {
-          '200': { description: 'Lista de unidades (Metro, Saco, Litro, Quilo...)' },
-        },
-      },
-    },
-    '/api/produtos/{id}': {
-      get: {
-        tags: ['Produtos'],
-        summary: 'Buscar detalhes de um produto por ID',
-        security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
-        responses: {
-          '200': { description: 'Dados do produto' },
-        },
-      },
-      put: {
-        tags: ['Produtos'],
-        summary: 'Atualizar dados de um produto',
-        security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: { $ref: '#/components/schemas/CriarProdutoDTO' },
-            },
-          },
-        },
-        responses: {
-          '200': { description: 'Produto atualizado' },
-        },
-      },
-      delete: {
-        tags: ['Produtos'],
-        summary: 'Excluir um produto',
-        security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
-        responses: {
-          '204': { description: 'Produto excluído' },
-        },
-      },
-    },
-    '/api/orcamentos': {
-      get: {
-        tags: ['Orçamentos'],
-        summary: 'Listar orçamentos cadastrados',
-        security: [{ BearerAuth: [] }],
-        parameters: [
-          { name: 'status', in: 'query', schema: { type: 'string', enum: ['PENDENTE', 'APROVADO', 'CANCELADO'] } },
-          { name: 'vendedorId', in: 'query', schema: { type: 'string' } },
-          { name: 'clienteId', in: 'query', schema: { type: 'string' } },
-        ],
-        responses: {
-          '200': { description: 'Lista de orçamentos' },
-        },
-      },
-      post: {
-        tags: ['Orçamentos'],
-        summary: 'Emitir novo orçamento comercial',
-        security: [{ BearerAuth: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: { $ref: '#/components/schemas/CriarOrcamentoDTO' },
-            },
-          },
-        },
-        responses: {
-          '201': { description: 'Orçamento gerado com sucesso' },
-        },
-      },
-    },
-    '/api/orcamentos/{id}': {
-      get: {
-        tags: ['Orçamentos'],
-        summary: 'Buscar detalhes de um orçamento por ID',
-        security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
-        responses: {
-          '200': { description: 'Dados do orçamento' },
-        },
-      },
-    },
-    '/api/orcamentos/{id}/imprimir': {
-      get: {
-        tags: ['Orçamentos'],
-        summary: 'Espelho formatado para a tela de IMPRIMIR ORÇAMENTO (Imagem 1)',
-        security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         responses: {
           '200': {
-            description: 'Payload formatado para impressão',
+            description: 'Lista de doadores retornada com sucesso',
             content: {
               'application/json': {
-                schema: { $ref: '#/components/schemas/RespostaImpressaoOrcamentoDTO' },
-              },
-            },
-          },
-        },
-      },
-    },
-    '/api/orcamentos/{id}/status': {
-      patch: {
-        tags: ['Orçamentos'],
-        summary: 'Alterar status do orçamento (PENDENTE, APROVADO, CANCELADO)',
-        security: [{ BearerAuth: [] }],
-        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                required: ['status'],
-                properties: {
-                  status: { type: 'string', enum: ['PENDENTE', 'APROVADO', 'CANCELADO'] },
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/Doador' },
                 },
               },
             },
           },
         },
+      },
+      post: {
+        tags: ['Doadores'],
+        summary: 'Cadastrar novo doador',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/CriarDoadorDTO' },
+            },
+          },
+        },
         responses: {
-          '200': { description: 'Status atualizado com sucesso' },
+          '201': {
+            description: 'Doador cadastrado com sucesso',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/Doador' },
+              },
+            },
+          },
+          '400': { description: 'Dados inválidos ou e-mail já cadastrado' },
+        },
+      },
+    },
+    '/api/doadores/{id}': {
+      get: {
+        tags: ['Doadores'],
+        summary: 'Buscar detalhes de um doador por ID',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          '200': {
+            description: 'Dados do doador',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/Doador' },
+              },
+            },
+          },
+          '404': { description: 'Doador não encontrado' },
+        },
+      },
+      put: {
+        tags: ['Doadores'],
+        summary: 'Atualizar dados de um doador',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/AtualizarDoadorDTO' },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Doador atualizado com sucesso' },
+          '404': { description: 'Doador não encontrado' },
+        },
+      },
+      delete: {
+        tags: ['Doadores'],
+        summary: 'Excluir um doador',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          '204': { description: 'Doador excluído com sucesso' },
+          '404': { description: 'Doador não encontrado' },
+        },
+      },
+    },
+    // ==================== DOAÇÕES FINANCEIRAS ====================
+    '/api/doacoes-financeiras': {
+      get: {
+        tags: ['Doações Financeiras'],
+        summary: 'Listar doações financeiras',
+        parameters: [
+          {
+            name: 'busca',
+            in: 'query',
+            schema: { type: 'string' },
+            description: 'Filtra por status, forma de pagamento ou descrição',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Lista de doações financeiras',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/DoacaoFinanceira' },
+                },
+              },
+            },
+          },
+        },
+      },
+      post: {
+        tags: ['Doações Financeiras'],
+        summary: 'Registrar nova doação financeira',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/CriarDoacaoFinanceiraDTO' },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Doação financeira registrada com sucesso',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/DoacaoFinanceira' },
+              },
+            },
+          },
+          '400': { description: 'Doador inexistente ou valor inválido' },
+        },
+      },
+    },
+    '/api/doacoes-financeiras/{id}': {
+      get: {
+        tags: ['Doações Financeiras'],
+        summary: 'Buscar doação financeira por ID',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          '200': { description: 'Dados da doação financeira' },
+          '404': { description: 'Doação financeira não encontrada' },
+        },
+      },
+      put: {
+        tags: ['Doações Financeiras'],
+        summary: 'Atualizar uma doação financeira (ex: confirmar pagamento PIX)',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/AtualizarDoacaoFinanceiraDTO' },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Doação financeira atualizada' },
+          '404': { description: 'Doação financeira não encontrada' },
+        },
+      },
+      delete: {
+        tags: ['Doações Financeiras'],
+        summary: 'Excluir uma doação financeira',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          '204': { description: 'Doação financeira excluída' },
+          '404': { description: 'Doação financeira não encontrada' },
+        },
+      },
+    },
+    // ==================== DOAÇÕES DE ITENS ====================
+    '/api/doacoes-itens': {
+      get: {
+        tags: ['Doações de Itens'],
+        summary: 'Listar doações de itens materiais',
+        parameters: [
+          {
+            name: 'busca',
+            in: 'query',
+            schema: { type: 'string' },
+            description: 'Filtra por descrição, status ou endereço',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Lista de doações de itens',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/DoacaoItem' },
+                },
+              },
+            },
+          },
+        },
+      },
+      post: {
+        tags: ['Doações de Itens'],
+        summary: 'Registrar nova doação de item',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/CriarDoacaoItemDTO' },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Doação de item registrada com sucesso',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/DoacaoItem' },
+              },
+            },
+          },
+          '400': { description: 'Doador inexistente ou quantidade inválida' },
+        },
+      },
+    },
+    '/api/doacoes-itens/{id}': {
+      get: {
+        tags: ['Doações de Itens'],
+        summary: 'Buscar doação de item por ID',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          '200': { description: 'Dados da doação de item' },
+          '404': { description: 'Doação de item não encontrada' },
+        },
+      },
+      put: {
+        tags: ['Doações de Itens'],
+        summary: 'Atualizar doação de item (ex: marcar como RECEBIDO)',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/AtualizarDoacaoItemDTO' },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Doação de item atualizada' },
+          '404': { description: 'Doação de item não encontrada' },
+        },
+      },
+      delete: {
+        tags: ['Doações de Itens'],
+        summary: 'Excluir doação de item',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          '204': { description: 'Doação de item excluída' },
+          '404': { description: 'Doação de item não encontrada' },
+        },
+      },
+    },
+    // ==================== MURAL DE DOADORES ====================
+    '/api/mural': {
+      get: {
+        tags: ['Mural de Doadores'],
+        summary: 'Listar registros do mural de doadores',
+        parameters: [
+          {
+            name: 'visivel',
+            in: 'query',
+            schema: { type: 'boolean' },
+            description: 'Filtra registros visíveis (true) ou ocultos (false)',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Lista do mural de doadores',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/MuralDoador' },
+                },
+              },
+            },
+          },
+        },
+      },
+      post: {
+        tags: ['Mural de Doadores'],
+        summary: 'Publicar novo registro no mural de doadores',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/CriarMuralDoadorDTO' },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Registro publicado no mural com sucesso',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/MuralDoador' },
+              },
+            },
+          },
+          '400': { description: 'Doador ou doação vinculada não encontrada' },
+        },
+      },
+    },
+    '/api/mural/{id}': {
+      get: {
+        tags: ['Mural de Doadores'],
+        summary: 'Buscar registro do mural por ID',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          '200': { description: 'Dados do registro no mural' },
+          '404': { description: 'Registro não encontrado' },
+        },
+      },
+      put: {
+        tags: ['Mural de Doadores'],
+        summary: 'Atualizar registro do mural (ex: alternar visibilidade)',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/AtualizarMuralDoadorDTO' },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Registro atualizado com sucesso' },
+          '404': { description: 'Registro não encontrado' },
+        },
+      },
+      delete: {
+        tags: ['Mural de Doadores'],
+        summary: 'Remover registro do mural',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          '204': { description: 'Registro removido com sucesso' },
+          '404': { description: 'Registro não encontrado' },
         },
       },
     },
