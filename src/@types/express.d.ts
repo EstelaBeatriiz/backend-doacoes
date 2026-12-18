@@ -1,4 +1,4 @@
-import { CargoUsuario } from '../models/MuralDoador';
+import 'express';
 
 declare global {
   namespace Express {
@@ -6,7 +6,6 @@ declare global {
       usuario?: {
         id: string;
         email: string;
-        cargo: CargoUsuario;
       };
     }
   }
